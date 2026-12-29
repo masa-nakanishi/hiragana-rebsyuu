@@ -55,9 +55,12 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:700;
 <style>
 #jdots{margin:4px 0 10px}#jh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#jh h2{font-size:30px}#jw{font:600 26px "Klee One",serif}
 .cols{display:grid;gap:8px;justify-content:start;margin:8px 0}.cols svg{border-radius:3px}.cols small{font-size:13px;display:block}.cols .ng{box-shadow:0 0 0 3px #ff7d64}.cols svg.m{cursor:pointer}
-#jm{margin:0 0 10px;padding-left:1.2em}#jm:empty{display:none}.fix{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.fix button{font-size:14px;min-height:44px}
+body:is([data-v=judge],[data-v=ask]) footer{display:none}
+#judge{--vh:100vh;display:flex;flex-direction:column;height:calc(var(--vh) - 78px);min-height:400px}@supports(height:1svh){#judge{--vh:100svh}}
+#jm{margin:0;padding-left:1.2em;flex:1;overflow:auto;font-size:15px;line-height:1.45}.fix{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0;flex:none}.fix button{font-size:14px;min-height:44px;padding:0 4px}#jn{flex:none}
+#jc small{white-space:nowrap;line-height:18px}#jc{margin:4px 0 6px;flex:none}#jh h2{margin:0;font-size:26px}#jh{flex:none}
 </style>
-<section id="judge" class="sec"><div class="dots" id="jdots"></div><div id="jh" role="status"></div><div class="cols" id="jc"></div><ul id="jm"></ul><p style="font-size:14px">お手本を押すと、書き順が動きます。判定が違うと思ったら直せます。</p><div class="fix"><button id="fx1"></button><button id="fx2"></button></div><button id="jn" class="go" style="width:100%"></button></section>
+<section id="judge" class="sec"><div class="dots" id="jdots"></div><div id="jh" role="status"></div><div class="cols" id="jc"></div><ul id="jm"></ul><div class="fix"><button id="fx1"></button><button id="fx2"></button></div><button id="jn" class="go" style="width:100%"></button></section>
 <style>#kwork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;max-width:640px;margin:auto}#kwork.left #kmodel{order:2}#kwork figcaption{font-size:13px}#kwork .bar{grid-column:1/-1;order:3}#km{min-height:3em}#kw{font:600 26px/1.3 "Klee One",serif;margin:0}#kw i{font-style:normal;opacity:.45}</style>
 <section id="kprac" class="sec"><p id="kw"></p><p id="km" role="status"></p><div id="kwork"><figure id="kmodel"></figure><figure><figcaption id="kc"></figcaption><svg id="kpad" viewBox="0 0 109 109" aria-label="なぞる枠"></svg></figure>
 <div class="bar"><button id="korder">書き順</button><button id="kundo">1画もどす</button><button id="kskip">この字をとばす</button><button id="kgo" class="go">練習を終える</button></div></div></section>
@@ -3920,8 +3923,8 @@ function play(m,st,w){cancelAnimationFrame(anim);const t0=performance.now(),D=52
   m.innerHTML=line(st,GR,w)+line(st.slice(0,i),INK,w)+line([st[i].slice(0,Math.max(1,Math.ceil((k-i)*1.25*N)))],RED,w);anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
 function judgeView(){const q=K.q[K.ask[K.pos]],r=q.r[K.round-1],w=word(K.ask[K.pos])[1],cs=[...w],n=Math.max(cs.length,r.ink.length);
   $('jdots').innerHTML=dots();$('jh').innerHTML=`<h2>${r.ok?'○ 正解':'× 不正解'}</h2><span>書き順 ${r.gave?'－':r.ord?'○':'×'}</span><span id="jw">${w}</span>`;
-  $('jc').style.gridTemplateColumns=`repeat(${n},minmax(0,${n<3?150:120}px))`;const row=f=>Array.from({length:n},(_,i)=>f(i)).join('');
-  $('jc').innerHTML=row(i=>cs[i]?`<figure><small>お手本</small><svg class="m" data-c="${cs[i]}" viewBox="0 0 109 109">${line(ref(cs[i]),INK,KW(cs[i]))}${nums(ref(cs[i]))}</svg></figure>`:'<span></span>')+(r.gave?'':row(i=>{const u=r.ink[i],c=r.ch[i];return u?`<figure><small>あなた</small><svg class="${c&&c.ok&&c.ord?'':'ng'}" viewBox="0 0 109 109">${u.map((s,j)=>line([s],c?.bad?.includes(j)?RED:INK,4.8)).join('')}</svg></figure>`:'<span></span>'}));
+  $('jc').style.gridTemplateColumns=`repeat(${n},minmax(0,clamp(64px,calc((var(--vh) - 372px)/2),190px)))`;const row=f=>Array.from({length:n},(_,i)=>f(i)).join('');
+  $('jc').innerHTML=row(i=>cs[i]?`<figure><small>${i?'&nbsp;':'お手本（押すと書き順）'}</small><svg class="m" data-c="${cs[i]}" viewBox="0 0 109 109">${line(ref(cs[i]),INK,KW(cs[i]))}${nums(ref(cs[i]))}</svg></figure>`:'<span></span>')+(r.gave?'':row(i=>{const u=r.ink[i],c=r.ch[i];return u?`<figure><small>${i?'&nbsp;':'あなたの字'}</small><svg class="${c&&c.ok&&c.ord?'':'ng'}" viewBox="0 0 109 109">${u.map((s,j)=>line([s],c?.bad?.includes(j)?RED:INK,4.8)).join('')}</svg></figure>`:'<span></span>'}));
   $('jm').innerHTML=r.msg.map(m=>`<li>${m}</li>`).join('');
   $('fx1').hidden=$('fx2').hidden=!!r.gave;$('fx1').textContent=r.ok?'字を × に直す':'字を ○ に直す';$('fx2').textContent=r.ord?'書き順を × に直す':'書き順を ○ に直す';
   const last=K.pos===K.ask.length-1;$('jn').textContent=!last?'次の問題へ':K.round===1?'なぞり練習へ':'結果を見る'}
@@ -3965,7 +3968,9 @@ function writer(id,w,done){const el=$(id);let a=null,p=[],pen=false,lv;const at=
   el.addEventListener('pointermove',e=>{if(e.pointerId!==a)return;const v=e.getCoalescedEvents?.()||[];for(const q of v.length?v:[e]){const z=at(q);if(hyp(z,p[p.length-1])>.3)p.push(z)}lv.setAttribute('d',P(p))});
   el.addEventListener('pointercancel',e=>{if(e.pointerId===a){a=null;lv.remove()}});
   el.addEventListener('pointerup',e=>{if(e.pointerId!==a)return;a=null;lv.remove();if(len(p)>=2)done(p)})}
-writer('apad',()=>4.5,p=>{K.boxes[K.b].push(p);tiles()});
+writer('apad',()=>4.5,p=>{const b=K.boxes[K.b];b.push(p);const w=[...word(K.ask[K.pos])[1]],c=w[K.b];
+  if(c&&b.length===tpl(c).length&&judgeChar(c,b).ok){if(K.b<w.length-1){if(K.b===K.boxes.length-1)K.boxes.push([]);K.b++;K.note=`${K.b}文字目は正解です。${K.b+1}文字目をどうぞ。`}else K.note='書けたら「答える」を押します。'}
+  tiles()});
 writer('kpad',()=>KT.length>12?3.4:4.4,p=>{const k=K.tr.length;if(k>=KT.length)return;const t=KT[k],u=resample(p),z=u[N-1];
   if(mean(t,align(t,u))>9||hyp(u[0],t[0])>20||hyp(z,t[N-1])>20||len(t)>12&&hyp(u[0],t[0])>hyp(u[0],t[N-1])&&hyp(z,t[N-1])>hyp(z,t[0])){$('km').textContent=`${k+1}画目が線から外れたか、向きが逆です。赤い点から、線の終わりまでなぞってください。`;return}
   K.tr.push(p);kpad();if(K.tr.length===KT.length)timer=setTimeout(adv,550)});
