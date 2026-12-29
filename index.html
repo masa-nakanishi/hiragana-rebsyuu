@@ -30,7 +30,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}h
 <ol id="steps"><li>見て書く</li><li>5回なぞる</li><li>もう一度書く</li></ol>
 <style>
 #msg{height:4.5em;overflow:auto;font-size:15px;line-height:1.5}
-#work{display:grid;gap:12px;align-items:start;margin:auto;grid-template-columns:var(--cols);width:min(100%,calc(clamp(260px,46vh,440px)*1.42 + 12px))}
+#work{display:grid;gap:8px 10px;align-items:start;margin:auto;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,clamp(330px,84vh,640px))}
 #work.left #top{order:2}
 #top{display:grid;gap:12px}
 figure{margin:0}figcaption{font-size:14px;margin-bottom:2px}
@@ -38,16 +38,22 @@ svg{display:block;background:var(--paper);border-radius:3px;width:100%;aspect-ra
 #pad{touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px var(--shu);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 svg text{font:700 7px sans-serif;fill:var(--shu)}
-#work.word{--w:1;width:min(100%,calc(clamp(330px,62vh,660px)*var(--w) + 12px))}
+#work .bar{grid-column:1/-1;order:3;margin-top:6px}#work button{word-break:keep-all}
+#work.trace:not(.word) #top{grid-column:1;grid-row:1/3}#work.trace:not(.word) #padbox{grid-column:2;grid-row:1}#work.trace:not(.word) .bar{grid-column:2;grid-row:2}#work.trace.left:not(.word) #top{grid-column:2}#work.trace.left:not(.word) #padbox,#work.trace.left:not(.word) .bar{grid-column:1}
+#work.word{--h:clamp(300px,calc(100vh - 212px),660px);gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 74px;width:min(100%,calc(var(--h)*var(--w) + 90px))}
+@supports(height:1svh){#work.word{--h:clamp(300px,calc(100svh - 212px),660px)}}
+#work.word.left{grid-template-columns:74px minmax(0,1fr) minmax(0,1fr)}#work.word.left .bar{order:0}#work.word.left #padbox{order:1}
+#work.word .bar{grid-column:auto;align-self:stretch;flex-flow:column;flex-wrap:nowrap;justify-content:flex-end;margin:0}#work.word .bar button{width:100%;padding:0 4px;font-size:14px;min-height:50px}#work.word .bar .go{min-height:64px}
+#work.word #count{flex-direction:column;align-items:center;gap:5px;margin:0 0 auto;padding-top:22px;width:auto}#work.word #count i{width:20px;height:20px}
 #work figcaption{white-space:nowrap;font-size:13px}#work.word svg{aspect-ratio:auto}
 .bar{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-#count{display:flex;gap:8px;justify-content:center;margin-top:10px}#count i{width:26px;height:26px;border-radius:50%;border:3px solid #fff}#count i.f{background:var(--shu)}
+#count{display:flex;gap:8px;justify-content:center;width:100%}#count i{width:26px;height:26px;border-radius:50%;border:3px solid #fff}#count i.f{background:var(--shu)}
 </style>
 <section id="practice">
  <p id="msg" role="status"></p>
  <div id="work"><div id="top"></div>
- <figure id="padbox"><figcaption id="padcap">ここに書く</figcaption><svg id="pad" viewBox="0 0 109 109" aria-label="書く枠"></svg><div id="count" hidden></div></figure></div>
- <div class="bar"><button id="order">書き順</button><button id="undo">1画もどす</button><button id="clear">消す</button><button id="ok" class="go">書けた</button></div>
+ <figure id="padbox"><figcaption id="padcap">ここに書く</figcaption><svg id="pad" viewBox="0 0 109 109" aria-label="書く枠"></svg></figure>
+ <div class="bar"><div id="count" hidden></div><button id="order">書き順</button><button id="undo">1画もどす</button><button id="clear">消す</button><button id="ok" class="go">書けた</button><button id="skip" class="go" hidden>本番へ<wbr>進む</button></div></div>
 </section>
 <style>
 #cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}#cmp.word{max-width:480px;margin:auto}#cmp.word svg{aspect-ratio:auto}#cmp b{font-size:30px;font-family:"Klee One",serif}#cmp figcaption{display:flex;justify-content:space-between;align-items:baseline}
@@ -56,7 +62,7 @@ svg text{font:700 7px sans-serif;fill:var(--shu)}
 .rows span:last-child{text-align:right;font-variant-numeric:tabular-nums}.tr{display:grid;gap:3px}.tr i{height:9px;background:#8fa9cf;border-radius:0 5px 5px 0;min-width:2px}.tr i+i{background:#ff7d64}
 .key{font-size:14px;margin-top:8px}
 </style>
-<section id="result" hidden><h2 id="rh"></h2><div id="cmp"></div><p class="key">赤い細線がお手本です。下の棒は、上が練習前、下が練習後のずれで、短いほどお手本に近い字です。</p><div class="rows" id="rows"></div><p id="tip"></p>
+<section id="result" hidden><h2 id="rh"></h2><div id="cmp"></div><p class="key">中心を合わせて重ねています。赤い細線がお手本です。下の棒は、上が練習前、下が練習後のずれで、短いほどお手本に近い字です。</p><div class="rows" id="rows"></div><p id="tip"></p>
  <div class="bar"><button id="again">今の字でもう5回</button><button id="retry">最初から</button><button id="next" class="go"></button></div></section>
 <style>
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 22px}
@@ -210,18 +216,19 @@ function analyse(ch,raw){
   if(best.some((j,i)=>cost[i][j].rev))warn.push('線を書く向きが逆のところがあります。');
   u=best.map((j,i)=>cost[i][j].rev?[...u[j]].reverse():u[j]);
   const um=stat(u),uf=norm(u,um,rm);
-  const d=r.map((s,i)=>{const a=align(s,u[i]);return smooth(s.map((p,k)=>[a[k][0]-p[0],a[k][1]-p[1]]))});
+  const dx=um.x-rm.x,dy=um.y-rm.y,uc=u.map(s=>s.map(p=>[p[0]-dx,p[1]-dy]));
+  const d=r.map((s,i)=>{const a=align(s,uc[i]);return smooth(s.map((p,k)=>[a[k][0]-p[0],a[k][1]-p[1]]))});
   const sd=r.map((s,i)=>{const a=align(s,uf[i]);return smooth(s.map((p,k)=>[a[k][0]-p[0],a[k][1]-p[1]]))});
   const avg=q=>{const f=q.flat();return f.reduce((s,p)=>s+Math.hypot(...p),0)/f.length};
-  const dx=um.x-rm.x,dy=um.y-rm.y,sc=um.s/rm.s;
-  return{d,sd,warn,dx,dy,sc,pos:Math.hypot(dx,dy)/1.09,size:Math.abs(sc-1)*100,shape:avg(sd)/1.09,score:Math.round(100*Math.exp(-avg(d)/20))}}
+  const sc=um.s/rm.s;
+  return{d,sd,warn,off:[dx,dy],dx,dy,sc,pos:Math.hypot(dx,dy)/1.09,size:Math.abs(sc-1)*100,shape:avg(sd)/1.09,score:Math.round(100*Math.exp(-avg(d)/20))}}
 // お手本からのずれを逆向きに足した、なぞり用の線
 function target(ch,a,k){return ref(ch).map((s,i)=>s.map((p,j)=>{const v=a.d[i][j],m=Math.hypot(...v)*k,f=m>.01?-k*CAP*Math.tanh(m/CAP)/m:0;
   return[Math.max(5,Math.min(104,p[0]+v[0]*f)),Math.max(5,Math.min(104,p[1]+v[1]*f))]}))}
 function dir(x,y){const h=Math.abs(x)>Math.abs(y)*.45?(x>0?'右':'左'):'',v=Math.abs(y)>Math.abs(x)*.45?(y>0?'下':'上'):'';return h&&v?h+v:h||v}
 function advice(a){
   const t=[...a.warn];
-  if(a.pos>4)t.push(`全体が${dir(a.dx,a.dy)}に寄っています。`);
+  if(a.pos>9)t.push(`全体が${dir(a.dx,a.dy)}に寄っています。`);
   if(a.size>10)t.push(a.sc>1?'お手本より大きめです。':'お手本より小さめです。');
   let w={m:0};a.sd.forEach((s,i)=>[['書き始め',0,13],['中ほど',13,27],['書き終わり',27,N]].forEach(([nm,b,e])=>{
     const q=s.slice(b,e),x=q.reduce((c,p)=>c+p[0],0)/q.length,y=q.reduce((c,p)=>c+p[1],0)/q.length,m=Math.hypot(x,y);if(m>w.m)w={m,i,nm,x,y}}));
@@ -241,7 +248,7 @@ function layout(w){
   const cs=[...w],st=[],info=[];let y=14;
   cs.forEach((c,ci)=>{const r=SMALL.includes(c)?ref(c).map(s=>s.map(p=>[54.5+(p[0]-54.5)*.68,p[1]*.68])):ref(c),a=r.flat(),t=Math.min(...a.map(p=>p[1])),h=Math.max(...a.map(p=>p[1]))-t,m=marks(c),dx=SMALL.includes(c)?10:0;
     r.forEach((s,i)=>st.push({ci,dk:i>=r.length-m,p:by(s.map(p=>[p[0]+dx,p[1]-t+y]))}));info.push([y,h]);y+=Math.max(h,34)+20});
-  const H=y-6,W=Math.max(150,H*.42),ox=W/2-54.5;st.forEach(s=>s.p.forEach(p=>p[0]+=ox));
+  const H=y-6,W=Math.max(128,H*.28),ox=W/2-54.5;st.forEach(s=>s.p.forEach(p=>p[0]+=ox));
   const links=[];
   if(store.link)cs.forEach((c,i)=>{if(!i||marks(cs[i-1]))return;const b=st.findIndex(s=>s.ci===i),a=b-1,e=st[a].p[st[a].p.length-1],[t,h]=info[i-1];
     if(e[1]>t+h*.55)links.push([a,b])});
@@ -250,9 +257,13 @@ const linkLines=(L,st)=>L.links.map(([a,b])=>joint(st[a],st[b]));
 function analyseW(w,raw){
   const L=layout(w),R=L.st.map(s=>s.p),rm=stat(R),us=raw.map(s=>by(s)),um=stat(us),nu=norm(us,um,rm),mid=p=>{const m=stat([p]);return[m.x,m.y]};
   // 濁点・半濁点は後からまとめて打ってもよいように、先に位置で対応づける
-  const cand=[];L.st.forEach((s,i)=>{if(s.dk)nu.forEach((u,j)=>{const d=hyp(mid(s.p),mid(u));if(len(u)<50&&d<45)cand.push([d,i,j])})});
-  cand.sort((a,b)=>a[0]-b[0]);const dk={},used=new Set();for(const[,i,j]of cand)if(!(i in dk)&&!used.has(j)){dk[i]=j;used.add(j)}
+  const cand=[];L.st.forEach((s,i)=>{if(s.dk||len(s.p)<50)nu.forEach((u,j)=>{const d=hyp(mid(s.p),mid(u));if(len(u)<50&&d<45)cand.push([d,i,j])})});
+  cand.sort((a,b)=>a[0]-b[0]);const dk={},used=new Set(),ti=new Set(),tj=new Set();for(const[,i,j]of cand)if(!ti.has(i)&&!tj.has(j)){ti.add(i);tj.add(j);if(L.st[i].dk){dk[i]=j;used.add(j)}}
   if(used.size===us.length)used.clear();
+  const dp={};if(used.size)for(const i in dk)dp[i]=us[dk[i]];
+  // 濁点を1画で続けて書いたときは、前半と後半に分ける
+  L.st.forEach((s,i)=>{if(!s.dk||dp[i]||!used.size)return;const p=L.st.findIndex((t,k)=>k!==i&&t.dk&&t.ci===s.ci&&dp[k]);if(p<0||len(dp[p])<10)return;
+    const q=resample(dp[p],20),h=[q.slice(0,10),q.slice(10)];dp[Math.min(i,p)]=h[0];dp[Math.max(i,p)]=h[1]});
   const rp=[],rs=[],linkOf=Object.fromEntries(L.links.map(([a,b],i)=>[b,i])),ll=linkLines(L,R);let last=null;
   L.st.forEach((s,i)=>{if(s.dk)return;if(last)(i in linkOf?ll[linkOf[i]].slice(1,-1):seg(last,s.p[0])).forEach(p=>{rp.push(p);rs.push([-1,linkOf[i]??-1])});
     s.p.forEach((p,k)=>{rp.push(p);rs.push([i,k])});last=s.p[s.p.length-1]});
@@ -268,20 +279,20 @@ function analyseW(w,raw){
   let d=R.map(()=>[]);const lk=L.links.map(()=>[0,0]);
   sum.forEach((s,k)=>{const[a,b]=rs[k];if(a>=0)d[a][b]=[s[0]/s[2]-rp[k][0],s[1]/s[2]-rp[k][1]];else if(b>=0){lk[b][0]+=s[3]/s[2];lk[b][1]++}});
   const warn=[],av=a=>[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length],g=av(d.flat());
-  let miss=0;L.st.forEach((s,i)=>{if(!s.dk)return;if(i in dk&&used.size){const q=resample(us[dk[i]],s.p.length),v=[...q].reverse();const z=mean(s.p,q)<=mean(s.p,v)?q:v;d[i]=s.p.map((p,k)=>[z[k][0]-p[0],z[k][1]-p[1]])}
+  let miss=0;L.st.forEach((s,i)=>{if(!s.dk)return;if(dp[i]){const q=resample(dp[i],s.p.length),v=[...q].reverse();const z=mean(s.p,q)<=mean(s.p,v)?q:v;d[i]=s.p.map((p,k)=>[z[k][0]-p[0],z[k][1]-p[1]])}
     else{miss++;const o=av(L.st.flatMap((t,k)=>t.ci===s.ci&&!t.dk?d[k]:[]));d[i]=s.p.map(()=>o)}});
   if(miss)warn.push('濁点か半濁点が見つかりません。');
   d=d.map(s=>smooth(s,2));
   const ch=L.cs.map((c,ci)=>{const ix=L.st.map((s,i)=>s.ci===ci?i:-1).filter(i=>i>=0),r=ix.map(i=>R[i]),u=ix.map(i=>R[i].map((p,k)=>[p[0]+d[i][k][0],p[1]+d[i][k][1]]));
     const a=stat(r),b=stat(u),f=norm(u,b,a).flat(),q=r.flat();return{c,ix,dx:b.x-a.x-g[0],dy:b.y-a.y-g[1],sc:b.s/a.s,shape:mean(q,f)}});
-  const A=a=>a.reduce((s,x)=>s+x,0)/a.length,rest=d.flat().map(p=>Math.hypot(p[0]-g[0],p[1]-g[1])),gm=Math.hypot(...g);
-  const score=Math.round(100*Math.exp(-(A(rest)+gm*.3)/20));
-  const bad=ch.filter(c=>c.shape>17);bad.forEach(c=>c.ix.forEach(i=>d[i]=d[i].map(()=>g)));
+  const A=a=>a.reduce((s,x)=>s+x,0)/a.length,cen=ch.map(c=>[c.dx,c.dy]);let sh=d.map((s,i)=>{const c=cen[L.st[i].ci];return s.map(p=>[p[0]-g[0]-c[0],p[1]-g[1]-c[1]])});
+  const score=Math.round(100*Math.exp(-(A(sh.flat().map(p=>Math.hypot(...p)))+A(cen.map(c=>Math.hypot(...c)))*.5)/20));
+  const bad=ch.filter(c=>c.shape>17);bad.forEach(c=>c.ix.forEach(i=>sh[i]=sh[i].map(()=>[0,0])));
   if(bad.length)warn.push(`「${bad[0].c}」のあたりは、字の形か書き順がお手本と大きく違います。`);
-  return{d,g,ch,warn,score,center:A(ch.map(c=>Math.abs(c.dx)))/1.09,size:A(ch.map(c=>Math.abs(c.sc-1)))*100,gap:A(ch.slice(1).map((c,i)=>Math.abs(c.dy-ch[i].dy)))/1.09,shape:A(ch.map(c=>c.shape))/1.09,
+  return{sh,cen,off:g,ch,warn,score,center:A(ch.map(c=>Math.abs(c.dx)))/1.09,size:A(ch.map(c=>Math.abs(c.sc-1)))*100,gap:A(ch.slice(1).map((c,i)=>Math.abs(c.dy-ch[i].dy)))/1.09,shape:A(ch.map(c=>c.shape))/1.09,
     joined:lk.filter(l=>l[0]/l[1]>.7).length,joints:lk.length,full:raw.reduce((s,p)=>s+len(p),0)/um.s*rm.s/R.reduce((s,p)=>s+len(p),0)}}
 const capv=(v,k,c)=>{const m=Math.hypot(...v)*k,f=m>.01?k*c*Math.tanh(m/c)/m:0;return[v[0]*f,v[1]*f]};
-function targetW(w,a,k){const L=layout(w),g=capv(a.g,k,14);return L.st.map((s,i)=>s.p.map((p,j)=>{const q=capv([a.d[i][j][0]-a.g[0],a.d[i][j][1]-a.g[1]],k,CAP);
+function targetW(w,a,k){const L=layout(w);return L.st.map((s,i)=>s.p.map((p,j)=>{const g=capv(a.cen[s.ci],k,10),q=capv(a.sh[i][j],k,CAP);
   return[Math.max(6,Math.min(L.W-6,p[0]-g[0]-q[0])),Math.max(6,Math.min(L.H-6,p[1]-g[1]-q[1]))]}))}
 function adviceW(a){
   const t=[...a.warn],o=[];
@@ -305,7 +316,8 @@ const INK='var(--ink)',GR='var(--gray)',RED='var(--shu)';
 const fig=(cap,inner,id='',vb='0 0 109 109')=>`<figure><figcaption>${cap}</figcaption><svg ${id} viewBox="${vb}">${inner}</svg></figure>`;
 const cross=`<path d="M54.5 0V109M0 54.5H109" stroke="${RED}" stroke-width=".5" stroke-dasharray="2 2" opacity=".5"/>`;
 let A=null,T=null;
-const MW=112,modelW=()=>{const L=layout(store.word),R=L.st.map(s=>s.p);return line([[[L.W/2,0],[L.W/2,L.H]]],RED,.6,'stroke-dasharray="3 3" opacity=".5"')+line(linkLines(L,R),INK,2.2)+line(R,INK,5.5)};
+const modelW=()=>{const L=layout(store.word),R=L.st.map(s=>s.p);return line([[[L.W/2,0],[L.W/2,L.H]]],RED,.6,'stroke-dasharray="3 3" opacity=".5"')+line(linkLines(L,R),INK,2.2)+line(R,INK,5.5)};
+const centered=(raw,a)=>raw.map(s=>s.map(p=>[p[0]-a.off[0],p[1]-a.off[1]]));
 const thin=()=>isW()?layout(store.word).st.map(s=>s.p):ref(store.ch);
 const tell=a=>isW()?adviceW(a):advice(a),judge=raw=>isW()?analyseW(store.word,raw):analyse(store.ch,raw);
 const G=()=>store.g*(store.fade?1-S.rep/5:1);
@@ -321,21 +333,21 @@ function render(){
   [...$('steps').children].forEach((li,i)=>{const k={write1:0,trace:1,write2:2,result:3}[v];li.className=i<k?'done':i===k?'on':''});
   $('pad').setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);
   if(res)return showResult();
-  $('work').className=(tr?'trace':'')+(w?' word':'')+(store.hand==='left'?' left':'');{const c=w?[MW,L.W]:[10,24];if(store.hand==='left')c.reverse();$('work').style.setProperty('--cols',c.map(x=>`minmax(0,${x}fr)`).join(' '))}$('work').style.setProperty('--w',(MW+L.W)/L.H);$('ok').hidden=tr;$('count').hidden=!tr;
+  $('work').className=(tr?'trace':'')+(w?' word':'')+(store.hand==='left'?' left':'');$('work').style.setProperty('--w',2*L.W/L.H);$('ok').hidden=tr;$('skip').hidden=!tr;$('count').hidden=!tr;
   if(S.before)A=judge(S.before);
-  const vb=`${L.W/2-MW/2} 0 ${MW} ${L.H}`;
+  const vb=`0 0 ${L.W} ${L.H}`;
   let t=w?fig('お手本',modelW(),'id="model"',vb):fig('お手本',cross+line(ref(ch),INK,5.5),'id="model"');
-  if(tr){T=w?targetW(store.word,A,G()):target(ch,A,G());if(w)t=fig('赤線がお手本',line(S.before,INK,5)+line(thin(),RED,2),'id="model"',vb);else t+=fig('あなたの字',line(ref(ch),RED,1.4)+line(S.before,INK,5));
+  if(tr){T=w?targetW(store.word,A,G()):target(ch,A,G());if(w)t=fig('赤線がお手本',line(centered(S.before,A),INK,5)+line(thin(),RED,2),'id="model"',vb);else t+=fig('あなたの字',line(ref(ch),RED,1.4)+line(centered(S.before,A),INK,5));
     $('count').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<S.rep?'f':''}"></i>`).join('');$('count').setAttribute('aria-label',`${S.rep}回終了`)}
   $('top').innerHTML=t;
   $('padcap').textContent=tr?`${'なぞる'}（${Math.min(S.rep+1,5)}回目）`:'ここに書く';
-  $('msg').textContent=note||(tr?tell(A)+'反対側へ動かした字です。':w?(v==='write1'?`「${store.word}」を縦に書いてください。${store.link?'細い線の所は、紙から離さず次の字へ続けます。':'上から順に、字の中心をそろえます。'}`:`もう一度お手本を見て、同じ言葉を白紙の枠に書いてください。`):v==='write1'?`お手本の「${ch}」を見て、枠に書いてください。`:`もう一度お手本を見て、同じ「${ch}」を白紙の枠に書いてください。`);
+  $('msg').textContent=note||(tr?tell(A)+'中心をそろえ、ずれを反対側へ動かした字です。':w?(v==='write1'?`「${store.word}」を縦に書いてください。${store.link?'細い線の所は、紙から離さず次の字へ続けます。':'上から順に、字の中心をそろえます。'}`:`もう一度お手本を見て、同じ言葉を白紙の枠に書いてください。`):v==='write1'?`お手本の「${ch}」を見て、枠に書いてください。`:`もう一度お手本を見て、同じ「${ch}」を白紙の枠に書いてください。`);
   pad()}
 function showResult(){
   const w=isW(),L=w?layout(store.word):{W:109,H:109},b=judge(S.before),a=judge(S.after),df=a.score-b.score;
   $('rh').textContent=df>1?`お手本に${df}点近づきました`:df<-1?`今回は${-df}点離れました`:'一致度はほぼ同じです';
-  $('cmp').className=w?'word':'';$('cmp').innerHTML=[['練習前',b,S.before],['練習後',a,S.after]].map(([n,q,s])=>fig(`${n}<span><b>${q.score}</b>点</span>`,line(s,INK,5)+line(thin(),RED,w?2:1.4),'',`0 0 ${L.W} ${L.H}`)).join('');
-  $('rows').innerHTML=(w?[['中心','center'],['大きさ','size'],['字の間','gap'],['形','shape']]:[['位置','pos'],['大きさ','size'],['形','shape']]).map(([n,k])=>{const m=Math.max(20,b[k],a[k]);return`<div><span>${n}のずれ</span><span class="tr"><i style="width:${b[k]/m*100}%"></i><i style="width:${a[k]/m*100}%"></i></span><span>${b[k].toFixed(0)}% → ${a[k].toFixed(0)}%</span></div>`}).join('');
+  $('cmp').className=w?'word':'';$('cmp').innerHTML=[['練習前',b,S.before],['練習後',a,S.after]].map(([n,q,s])=>fig(`${n}<span><b>${q.score}</b>点</span>`,line(centered(s,q),INK,5)+line(thin(),RED,w?2:1.4),'',`0 0 ${L.W} ${L.H}`)).join('');
+  $('rows').innerHTML=(w?[['中心','center'],['大きさ','size'],['字の間','gap'],['形','shape']]:[['枠内の位置','pos'],['大きさ','size'],['形','shape']]).map(([n,k])=>{const m=Math.max(20,b[k],a[k]);return`<div><span>${n==='枠内の位置'?'位置（参考）':n+'のずれ'}</span><span class="tr"><i style="width:${b[k]/m*100}%"></i><i style="width:${a[k]/m*100}%"></i></span><span>${b[k].toFixed(0)}% → ${a[k].toFixed(0)}%</span></div>`}).join('');
   $('tip').textContent=tell(a)+(w&&a.joints?`つなげて書けた所は、${a.joints}か所のうち${b.joined}か所から${a.joined}か所になりました。`:'');
   const list=w?words:chars;
   $('next').textContent=`次の「${list[(list.indexOf(key())+1)%list.length]}」へ`}
@@ -368,7 +380,7 @@ $('pad').addEventListener('pointerup',e=>{if(e.pointerId!==act)return;act=null;
   if(S.v==='trace'){
     const t=T[S.cur.length],u=resample(pts),f=mean(t,align(t,u));
     if(f>10||hyp(u[0],t[0])>24||hyp(u[N-1],t[N-1])>24){$('msg').textContent=`${S.cur.length+1}画目がグレーの線から外れました。赤い点から、線の終わりまでなぞってください。`;return pad()}
-    S.cur.push(pts);$('msg').textContent=tell(A)+'反対側へ動かした字です。';
+    S.cur.push(pts);$('msg').textContent=tell(A)+'中心をそろえ、ずれを反対側へ動かした字です。';
     if(S.cur.length===n)finish();else pad();
   }else{S.cur.push(pts);pad();const k=S.cur.length;if(k>n)$('msg').textContent=`「${store.ch}」は${n}画です。今は${k}画あるので、1画もどすか消してください。`}});
 $('undo').onclick=()=>{S.cur.pop();pad()};$('clear').onclick=()=>{S.cur=[];pad()};
@@ -378,6 +390,7 @@ $('ok').onclick=()=>{const n=ref(store.ch).length,k=S.cur.length;
   if(S.v==='write1'){S.before=S.cur;S.v='trace';S.rep=0}
   else{S.after=S.cur;S.v='result';const r=store.rec[key()]=store.rec[key()]||[];r.push([judge(S.before).score,judge(S.after).score]);if(r.length>20)r.shift();save()}
   S.cur=[];note='';render();scrollTo(0,0)};
+$('skip').onclick=()=>{clearTimeout(timer);lock=false;S.cur=[];S.v='write2';note='';render();scrollTo(0,0)};
 let anim=0;
 $('order').onclick=()=>{cancelAnimationFrame(anim);const m=$('model'),w=isW(),r=thin(),t0=performance.now(),D=w?480:750,back=m.innerHTML;
   const f=t=>{if(!m.isConnected)return;const k=(t-t0)/D,i=Math.floor(k);
