@@ -34,10 +34,12 @@ body:not([data-v=hira]) :is(#hira,#tabs,#pick),body[data-v=hira] #ht,body[data-v
 .pl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.pl button[aria-pressed=true],.lv[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.modes button{background:var(--paper);color:var(--ink);padding:16px 8px;border-radius:4px;font-size:18px;line-height:1.4}.modes b{display:block;font:600 clamp(76px,26vw,140px)/1.15 "Klee One",serif}
 details summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details summary::before{content:"＋";margin-right:8px}details[open] summary::before{content:"－"}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}.opt .pl{margin:0}
 .ed{display:flex;gap:8px;margin-bottom:8px}.ed input{flex:1;width:auto;height:48px;font-size:16px;font-weight:500;font-family:inherit;padding:0 12px;border:0;border-radius:8px;background:var(--paper);color:var(--ink)}
 </style>
 <section id="home" class="sec"><h2>だれが練習しますか</h2><div class="pl" id="pls"></div>
 <div class="modes"><button data-go="hira"><b>あ</b>ひらがな</button><button data-go="lv"><b>漢</b>漢字</button></div>
+<div class="opt"><b id="ol">漢字の書き方</b><div class="pl" id="tate" role="group" aria-labelledby="ol"><button data-t="0">横書き</button><button data-t="1">縦書き</button></div></div>
 <button data-go="score" style="width:100%">成績を見る</button>
 <details id="pd"><summary>プレイヤーの設定（5人まで）</summary><div id="ped"></div><button id="padd">プレイヤーを足す</button><p style="font-size:14px;margin-top:8px">成績は、このブラウザーの中だけに記録されます。</p></details></section>
 <style>#lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.lv{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;min-height:66px;padding:6px 12px}.lv b{font:600 24px "Klee One",serif}.lv span{font-size:13px;font-weight:500;line-height:1.35}</style>
@@ -50,20 +52,37 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:700;
 #apad{margin:auto;width:min(100%,clamp(220px,calc(100vh - 345px),460px))}@supports(height:1svh){#apad{width:min(100%,clamp(220px,calc(100svh - 345px),460px))}}
 #ask .bar button{padding:0 12px}#amsg{font-size:14px;min-height:1.5em;margin:6px 0 0;text-align:center}
 </style>
-<section id="ask"><div class="row"><div class="dots" id="adots"></div><button id="giveup" style="min-height:40px">わからない</button></div><p id="aq"></p><div id="tiles"></div>
+<style>
+#vw,#kvw{display:none}
+#ask.v,#kprac.v{--vh:100vh;--sq:min(calc(100vw - 172px),calc((var(--vh) - 222px)/2.12),300px);display:flex;flex-direction:column;height:calc(var(--vh) - 78px);min-height:400px}
+@supports(height:1svh){#ask.v,#kprac.v{--vh:100svh}}
+#ask.v :is(#aq,#tiles,#apad,#anext),#kprac.v #kwork>figure{display:none}
+#ask.v #vw,#kprac.v #kvw{display:flex;justify-content:center;gap:10px;flex:1;min-height:0;margin-top:6px}
+.vcol{overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:58px var(--sq);align-items:start;background:var(--deep);border-radius:3px;flex:none}
+.vn{position:sticky;top:0;display:grid;gap:8px;padding:6px 5px}.vn button{padding:0;min-height:56px;width:48px;font-size:20px;background:var(--bg)}.vn span{font-size:13px;line-height:1.3;text-align:center}
+.vs svg{width:var(--sq);height:var(--sq);border-radius:0;border-bottom:2px solid var(--deep);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.vs svg.on{box-shadow:inset 0 0 0 3px var(--shu)}
+#vq{writing-mode:vertical-rl;font:600 21px/1.45 "Klee One","Hiragino Maru Gothic ProN",serif;margin:0;width:62px;max-height:100%}#vq u{text-decoration:underline 3px var(--shu);text-underline-position:right;text-underline-offset:4px}
+#ask.v #amsg{margin:4px 0 0}#ask.v .bar{flex:none}
+#kprac.v{--sq:min(calc(100vw - 194px),calc((var(--vh) - 262px)/2.12),300px)}#kprac.v #kw{display:none}#kprac.v #km{font-size:14px;line-height:1.4;min-height:2.8em;margin:0}
+#kvm{width:84px}#kvm svg{border-radius:3px}#kvm small{display:block;font-size:13px;margin-bottom:4px}
+#kprac.v #kwork{display:block;flex:none;width:100%}#kprac.v .bar{flex-wrap:nowrap;margin-top:8px}#kprac.v .bar button{word-break:keep-all;font-size:13px;padding:0 6px;flex:1}
+#jc.v{grid-auto-flow:column;grid-template-columns:none!important;justify-content:center;gap:6px 12px}#jc.v small{display:none}#jc.v figure{width:100%}
+#jt{display:none}#jc.v+#jt{display:block;font-size:13px;text-align:center}
+</style>
+<section id="ask"><div class="row"><div class="dots" id="adots"></div><button id="giveup" style="min-height:40px">わからない</button></div><p id="aq"></p><div id="tiles"></div><div id="vw"><div class="vcol" id="vcol"><div class="vn"><button data-mv="-1" aria-label="上の升へ">▲</button><span>ここを<wbr>なでて<wbr>上下に<wbr>動かす</span><button data-mv="1" aria-label="下の升へ">▼</button></div><div class="vs" id="vs"></div></div><p id="vq"></p></div>
 <svg id="apad" viewBox="0 0 109 109" aria-label="書く枠"></svg><p id="amsg" role="status"></p><div class="bar" style="margin-top:4px"><button id="aundo">1画もどす</button><button id="aclear">消す</button><button id="anext">次の字へ</button><button id="aok" class="go">答える</button></div></section>
 <style>
 #jdots{margin:4px 0 10px}#jh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#jh h2{font-size:30px}#jw{font:600 26px "Klee One",serif}
 .cols{display:grid;gap:8px;justify-content:start;margin:8px 0}.cols svg{border-radius:3px}.cols small{font-size:13px;display:block}.cols .ng{box-shadow:0 0 0 3px #ff7d64}.cols svg.m{cursor:pointer}
-body:is([data-v=judge],[data-v=ask]) footer{display:none}
+body:is([data-v=judge],[data-v=ask],[data-v=prac]) footer{display:none}
 #judge{--vh:100vh;display:flex;flex-direction:column;height:calc(var(--vh) - 78px);min-height:400px}@supports(height:1svh){#judge{--vh:100svh}}
 #jm{margin:0;padding-left:1.2em;flex:1;overflow:auto;font-size:15px;line-height:1.45}.fix{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0;flex:none}.fix button{font-size:14px;min-height:44px;padding:0 4px}#jn{flex:none}
 #jc small{white-space:nowrap;line-height:18px}#jc{margin:4px 0 6px;flex:none}#jh h2{margin:0;font-size:26px}#jh{flex:none}
 </style>
-<section id="judge" class="sec"><div class="dots" id="jdots"></div><div id="jh" role="status"></div><div class="cols" id="jc"></div><ul id="jm"></ul><div class="fix"><button id="fx1"></button><button id="fx2"></button></div><button id="jn" class="go" style="width:100%"></button></section>
+<section id="judge" class="sec"><div class="dots" id="jdots"></div><div id="jh" role="status"></div><div class="cols" id="jc"></div><div id="jt">左があなたの字、右がお手本（押すと書き順）</div><ul id="jm"></ul><div class="fix"><button id="fx1"></button><button id="fx2"></button></div><button id="jn" class="go" style="width:100%"></button></section>
 <style>#kwork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;max-width:640px;margin:auto}#kwork.left #kmodel{order:2}#kwork figcaption{font-size:13px}#kwork .bar{grid-column:1/-1;order:3}#km{min-height:3em}#kw{font:600 26px/1.3 "Klee One",serif;margin:0}#kw i{font-style:normal;opacity:.45}</style>
-<section id="kprac" class="sec"><p id="kw"></p><p id="km" role="status"></p><div id="kwork"><figure id="kmodel"></figure><figure><figcaption id="kc"></figcaption><svg id="kpad" viewBox="0 0 109 109" aria-label="なぞる枠"></svg></figure>
-<div class="bar"><button id="korder">書き順</button><button id="kundo">1画もどす</button><button id="kskip">この字をとばす</button><button id="kgo" class="go">練習を終える</button></div></div></section>
+<section id="kprac" class="sec"><p id="kw"></p><p id="km" role="status"></p><div id="kvw"><div class="vcol" id="kcol"><div class="vn"><button data-mv="-1" aria-label="上の升へ">▲</button><span>ここを<wbr>なでて<wbr>上下に<wbr>動かす</span><button data-mv="1" aria-label="下の升へ">▼</button></div><div class="vs" id="kvs"></div></div><div id="kvm"></div></div><div id="kwork"><figure id="kmodel"></figure><figure><figcaption id="kc"></figcaption><svg id="kpad" viewBox="0 0 109 109" aria-label="なぞる枠"></svg></figure>
+<div class="bar"><button id="korder">書き順</button><button id="kundo">1画もどす</button><button id="kskip">この字を<wbr>とばす</button><button id="kgo" class="go">練習を<wbr>終える</button></div></div></section>
 <style>.tb{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 16px;table-layout:fixed}.tb th,.tb td{padding:7px 4px;border-bottom:1px solid #ffffff40;text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb :is(th,td):first-child{text-align:left}.tb .me{background:var(--deep)}.wd{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 20px "Klee One",serif;margin-bottom:14px}</style>
 <section id="kend" class="sec"><h2 id="eh"></h2><table class="tb" id="et"></table><div class="bar" style="justify-content:stretch;flex-direction:column"><button id="eagain" class="go"></button><button id="emore" class="go">同じ級で次の5問</button><button data-go="lv">級を選ぶ</button><button data-go="score">成績を見る</button></div></section>
 <section id="score" class="sec"><h2>正解率のくらべ</h2><table class="tb" id="s1"></table><h2 id="sn"></h2><table class="tb" id="s2"></table><div id="s3"></div></section>
@@ -3890,9 +3909,12 @@ function judgeWord(w,boxes){const cs=[...w],r={ch:cs.map((c,i)=>judgeChar(c,boxe
 function show(v){view=v;document.body.dataset.v=v;clearTimeout(timer);
   $('ht').textContent={home:'美文字と漢字の練習',lv:`${me().name}の漢字`,score:'成績',ask:K?LV[K.lv][0]+(K.round>1?' もう一度':''):'',judge:K?LV[K.lv][0]:'',prac:'なぞり練習',end:'結果'}[v]||'';
   ({home,lv:levels,ask,judge:judgeView,prac,end,score,hira:render})[v]();scrollTo(0,0)}
+const vt=()=>!!me().tate,blank=()=>vt()?[[],[],[],[],[],[]]:[[]];
 function home(){
+  document.querySelectorAll('#tate button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.t==='1')===vt()));
   $('pls').innerHTML=store.players.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===store.pl}">${esc(p.name)}</button>`).join('');
   $('ped').innerHTML=store.players.map((p,i)=>`<div class="ed"><input id="pn${i}" data-n="${i}" maxlength="10" value="${esc(p.name)}" aria-label="${i+1}人目の名前" autocomplete="off">${store.players.length>1?`<button data-del="${i}">消す</button>`:''}</div>`).join('');$('padd').hidden=store.players.length>4}
+$('tate').onclick=e=>{const t=e.target.dataset.t;if(t===undefined)return;me().tate=t==='1';save();K=null;home()};
 $('pls').onclick=e=>{const p=e.target.dataset.p;if(p===undefined)return;store.pl=+p;save();S={v:'write1',cur:[],before:null,after:null,rep:0};K=null;home()};
 $('ped').oninput=e=>{const p=store.players[e.target.dataset.n];if(p){p.name=e.target.value.trim()||`プレイヤー${+e.target.dataset.n+1}`;save();$('pls').children[e.target.dataset.n].textContent=p.name}};
 $('ped').onclick=e=>{const b=e.target,i=b.dataset.del;if(i===undefined)return;if(!b.dataset.sure){b.dataset.sure=1;b.className='go';b.textContent='成績ごと消す';return}
@@ -3903,19 +3925,24 @@ function levels(){$('lg').innerHTML=LV.map(([a,b],i)=>{const k=me().kan[i];retur
 $('lg').onclick=e=>{const b=e.target.closest('[data-l]');if(b)begin(+b.dataset.l)};
 function begin(l){const k=kan(l),B=BANK[l],pick=[];
   while(pick.length<5){let c=B.map((_,i)=>i).filter(i=>!k.seen.includes(B[i][1])&&!pick.includes(i));if(!c.length){k.seen=pick.map(i=>B[i][1]);continue}pick.push(c[Math.floor(Math.random()*c.length)])}
-  save();K={lv:l,q:pick.map(i=>({i,r:[]})),ask:[0,1,2,3,4],pos:0,round:1,boxes:[[]],b:0,note:''};show('ask')}
+  save();K={lv:l,q:pick.map(i=>({i,r:[]})),ask:[0,1,2,3,4],pos:0,round:1,boxes:blank(),b:0,note:''};show('ask')}
 const word=q=>BANK[K.lv][K.q[q].i];
 const dots=()=>K.ask.map((q,i)=>{const r=K.q[q].r[K.round-1];return`<i class="${r?(r.ok&&r.ord?'o':'x'):''}${i===K.pos?' n':''}"></i>`}).join('');
-function ask(){const[y,,t]=word(K.ask[K.pos]);$('adots').innerHTML=dots();$('aq').innerHTML=esc(t).replace('＿',`<u>${y}</u>`);tiles()}
-function tiles(){const n=K.boxes.length;$('tiles').innerHTML=K.boxes.map((b,i)=>`<button data-b="${i}" aria-pressed="${i===K.b}" aria-label="${i+1}文字目"><svg viewBox="0 0 109 109">${line(b,INK,7)}</svg></button>`).join('');
+function ask(){const[y,,t]=word(K.ask[K.pos]);$('ask').className=vt()?'v':'';$('vq').innerHTML=esc(t).replace('＿',`<u>${y}</u>`);if(vt())requestAnimationFrame(()=>$('vcol').scrollTop=Math.max(0,K.b-1)*sq('vs'));$('adots').innerHTML=dots();$('aq').innerHTML=esc(t).replace('＿',`<u>${y}</u>`);tiles()}
+const sq=id=>$(id).firstElementChild?.getBoundingClientRect().height||1;
+// 書いている升のひとつ上も見えるように動かす
+const roll=(col,id,b)=>$(col).scrollTo({top:Math.max(0,b-1)*sq(id),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+document.querySelectorAll('.vn').forEach(v=>v.onclick=e=>{const m=e.target.dataset.mv;if(m){const c=v.parentElement;c.scrollBy({top:m*sq(v.nextElementSibling.id),behavior:'smooth'})}});
+function tiles(){const n=K.boxes.length;
+  if(vt()){$('vs').innerHTML=K.boxes.map((b,i)=>`<svg data-b="${i}" class="${i===K.b?'on':''}" viewBox="0 0 109 109" aria-label="${i+1}升目">${line(b,INK,4.5)}</svg>`).join('')}$('tiles').innerHTML=K.boxes.map((b,i)=>`<button data-b="${i}" aria-pressed="${i===K.b}" aria-label="${i+1}文字目"><svg viewBox="0 0 109 109">${line(b,INK,7)}</svg></button>`).join('');
   $('apad').innerHTML=line(K.boxes[K.b],INK,4.5);$('aundo').disabled=$('aclear').disabled=!K.boxes[K.b].length;$('anext').disabled=!K.boxes[K.b].length||K.b===n-1&&n>5;$('aok').disabled=!K.boxes.some(b=>b.length);
-  $('amsg').textContent=K.note||(n===1&&!K.boxes[0].length?'線の部分を漢字で、送り仮名まで1字ずつ書きます。':`${K.b+1}文字目`);K.note=''}
+  $('amsg').textContent=K.note||(!K.boxes.some(b=>b.length)?'線の部分を漢字で、送り仮名まで1字ずつ書きます。':`${K.b+1}文字目`);K.note=''}
 $('tiles').onclick=e=>{const b=e.target.closest('[data-b]');if(b){K.b=+b.dataset.b;tiles()}};
 $('aundo').onclick=()=>{K.boxes[K.b].pop();tiles()};
-$('aclear').onclick=()=>{K.boxes[K.b]=[];if(K.b===K.boxes.length-1&&K.b){K.boxes.pop();K.b--}tiles()};
+$('aclear').onclick=()=>{K.boxes[K.b]=[];if(!vt()&&K.b===K.boxes.length-1&&K.b){K.boxes.pop();K.b--}tiles()};
 $('anext').onclick=()=>{if(K.b===K.boxes.length-1)K.boxes.push([]);K.b++;tiles()};
 function answer(b){const q=K.q[K.ask[K.pos]],w=word(K.ask[K.pos])[1];q.r[K.round-1]={...judgeWord(w,b),ink:b,gave:!b.length};if(!b.length){q.r[K.round-1].msg=['わからない、にしました。'];q.r[K.round-1].ord=false}show('judge')}
-$('aok').onclick=()=>{const b=K.boxes.slice();while(b.length&&!b[b.length-1].length)b.pop();const i=b.findIndex(x=>!x.length);if(i>=0){K.b=i;K.note=`${i+1}文字目が空いています。`;return tiles()}answer(b)};
+$('aok').onclick=()=>{const b=K.boxes.slice();while(b.length&&!b[b.length-1].length)b.pop();const i=b.findIndex(x=>!x.length);if(i>=0){K.b=i;K.note=`${i+1}文字目が空いています。`;tiles();if(vt())roll('vcol','vs',i);return}answer(b)};
 $('giveup').onclick=()=>answer([]);
 const nums=st=>st.length>10?'':st.map((s,j)=>`<text x="${Math.max(1,Math.min(100,s[0][0]-6))}" y="${Math.max(8,s[0][1]-2)}" style="font-size:9px">${j+1}</text>`).join('');
 const KW=c=>ref(c).length>14?4:4.8;
@@ -3923,8 +3950,9 @@ function play(m,st,w){cancelAnimationFrame(anim);const t0=performance.now(),D=52
   m.innerHTML=line(st,GR,w)+line(st.slice(0,i),INK,w)+line([st[i].slice(0,Math.max(1,Math.ceil((k-i)*1.25*N)))],RED,w);anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
 function judgeView(){const q=K.q[K.ask[K.pos]],r=q.r[K.round-1],w=word(K.ask[K.pos])[1],cs=[...w],n=Math.max(cs.length,r.ink.length);
   $('jdots').innerHTML=dots();$('jh').innerHTML=`<h2>${r.ok?'○ 正解':'× 不正解'}</h2><span>書き順 ${r.gave?'－':r.ord?'○':'×'}</span><span id="jw">${w}</span>`;
-  $('jc').style.gridTemplateColumns=`repeat(${n},minmax(0,clamp(64px,calc((var(--vh) - 372px)/2),190px)))`;const row=f=>Array.from({length:n},(_,i)=>f(i)).join('');
-  $('jc').innerHTML=row(i=>cs[i]?`<figure><small>${i?'&nbsp;':'お手本（押すと書き順）'}</small><svg class="m" data-c="${cs[i]}" viewBox="0 0 109 109">${line(ref(cs[i]),INK,KW(cs[i]))}${nums(ref(cs[i]))}</svg></figure>`:'<span></span>')+(r.gave?'':row(i=>{const u=r.ink[i],c=r.ch[i];return u?`<figure><small>${i?'&nbsp;':'あなたの字'}</small><svg class="${c&&c.ok&&c.ord?'':'ng'}" viewBox="0 0 109 109">${u.map((s,j)=>line([s],c?.bad?.includes(j)?RED:INK,4.8)).join('')}</svg></figure>`:'<span></span>'}));
+  $('jc').style.gridTemplateColumns=`repeat(${n},minmax(0,clamp(64px,calc((var(--vh) - 372px)/2),190px)))`;const row=f=>Array.from({length:n},(_,i)=>f(i)).join(''),V=vt();$('jc').className=V?'cols v':'cols';if(V){const z=`clamp(42px,calc((var(--vh) - ${352+6*(n-1)}px)/${n}),150px)`;$('jc').style.gridTemplateRows=`repeat(${n},${z})`;$('jc').style.gridAutoColumns=z}else $('jc').style.gridTemplateRows='';
+  const A1=row(i=>cs[i]?`<figure><small>${i?'&nbsp;':'お手本（押すと書き順）'}</small><svg class="m" data-c="${cs[i]}" viewBox="0 0 109 109">${line(ref(cs[i]),INK,KW(cs[i]))}${nums(ref(cs[i]))}</svg></figure>`:'<span></span>'),A2=(r.gave?'':row(i=>{const u=r.ink[i],c=r.ch[i];return u?`<figure><small>${i?'&nbsp;':'あなたの字'}</small><svg class="${c&&c.ok&&c.ord?'':'ng'}" viewBox="0 0 109 109">${u.map((s,j)=>line([s],c?.bad?.includes(j)?RED:INK,4.8)).join('')}</svg></figure>`:'<span></span>'}));$('jc').innerHTML=V?A2+A1:A1+A2;
+  $('jt').textContent=r.gave?'お手本を押すと、書き順が動きます。':'左があなたの字、右がお手本（押すと書き順）';
   $('jm').innerHTML=r.msg.map(m=>`<li>${m}</li>`).join('');
   $('fx1').hidden=$('fx2').hidden=!!r.gave;$('fx1').textContent=r.ok?'字を × に直す':'字を ○ に直す';$('fx2').textContent=r.ord?'書き順を × に直す':'書き順を ○ に直す';
   const last=K.pos===K.ask.length-1;$('jn').textContent=!last?'次の問題へ':K.round===1?'なぞり練習へ':'結果を見る'}
@@ -3934,7 +3962,7 @@ $('fx1').onclick=()=>{cur().ok=!cur().ok;judgeView()};$('fx2').onclick=()=>{cur(
 $('jn').onclick=()=>{const r=cur(),w=word(K.ask[K.pos])[1],k=kan(K.lv),good=r.ok&&r.ord;
   if(K.round===1){k.n++;if(r.ok)k.ok++;if(r.ord)k.ord++;k.last=today();if(!k.seen.includes(w))k.seen.push(w);if(!good)k.miss[w]=(k.miss[w]||0)+1;else delete k.miss[w]}
   else if(good){k.re++;delete k.miss[w]}
-  save();K.boxes=[[]];K.b=0;
+  save();K.boxes=blank();K.b=0;
   if(++K.pos<K.ask.length)return show('ask');
   if(K.round===1){K.pl=[];K.q.forEach((q,i)=>{for(let rep=1;rep<=2;rep++)[...word(i)[1]].forEach((c,j)=>K.pl.push([i,j,rep]))});K.pi=0;K.tr=[];return show('prac')}
   show('end')};
@@ -3943,13 +3971,18 @@ $('jn').onclick=()=>{const r=cur(),w=word(K.ask[K.pos])[1],k=kan(K.lv),good=r.ok
 let KT=null;
 function ktarget(c,raw,as){const r=ref(c);if(!as)return r;const u=as.map(([j,v])=>{const s=resample(raw[j]);return v?s.reverse():s}),a=stat(r),b=stat(u),x=b.x-a.x,y=b.y-a.y,cap=r.length>9?7:r.length>5?10:14;
   return r.map((s,i)=>{const q=align(s,u[i].map(p=>[p[0]-x,p[1]-y])),d=smooth(s.map((p,k)=>[q[k][0]-p[0],q[k][1]-p[1]]));return s.map((p,k)=>{const v=capv(d[k],store.g,cap);return[Math.max(5,Math.min(104,p[0]-v[0])),Math.max(5,Math.min(104,p[1]-v[1]))]})})}
-function prac(){if(K.pi>=K.pl.length)return retry();const[q,j,rep]=K.pl[K.pi],w=[...word(q)[1]],c=w[j],r=K.q[q].r[0],x=r.ch[j],as=x?.ok&&x.as;KT=ktarget(c,r.ink[j],as);
+function prac(){if(K.pi>=K.pl.length)return retry();$('kprac').className=vt()?'sec v':'sec';const[q,j,rep]=K.pl[K.pi],w=[...word(q)[1]],c=w[j],r=K.q[q].r[0],x=r.ch[j],as=x?.ok&&x.as;KT=ktarget(c,r.ink[j],as);
   $('kw').innerHTML=w.map((a,i)=>i===j?a:`<i>${a}</i>`).join('');$('km').textContent=as?'あなたの字のずれを、反対側へ動かした字です。赤い点からなぞります。':'お手本の字です。赤い点から、書き順どおりになぞります。';
-  $('kc').textContent=`なぞる（${rep}回目／2回）`;$('kwork').className=me().hand==='left'?'left':'';$('kmodel').innerHTML=`<figcaption>お手本</figcaption><svg id="kms" viewBox="0 0 109 109">${line(ref(c),INK,KW(c))}${nums(ref(c))}</svg>`;kpad()}
-function kpad(){const n=KT.length,k=K.tr.length,g=n>12?7:n>7?9:11;let h=line(KT,GR,g)+line(KT,INK,.7)+line(K.tr,INK,n>12?3.4:4.4);if(k<n){const p=KT[k][0];h+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="${RED}"/>`}$('kpad').innerHTML=h;$('kundo').disabled=!k}
+  $('kc').textContent=`なぞる（${rep}回目／2回）`;$('kwork').className=me().hand==='left'?'left':'';$('kmodel').innerHTML=`<figcaption>お手本</figcaption><svg id="${vt()?'kmh':'kms'}" viewBox="0 0 109 109">${line(ref(c),INK,KW(c))}${nums(ref(c))}</svg>`;
+  if(vt()){const g=q+'-'+rep;if(K.dk!==g){K.dk=g;K.dn={}}VT=w.map((a,i)=>{const y=K.q[q].r[0],z=y.ch[i];return i===j?KT:ktarget(a,y.ink[i],z?.ok&&z.as)});
+    $('kvm').innerHTML=`<small>${rep}回目／2回</small><small>お手本</small><svg id="kms" viewBox="0 0 109 109">${line(ref(c),INK,KW(c))}${nums(ref(c))}</svg>`}
+  kpad();if(vt())requestAnimationFrame(()=>j?roll('kcol','kvs',j):$('kcol').scrollTop=0)}
+let VT=[];
+function kfig(KT,tr,on){const n=KT.length,k=tr.length,g=n>12?7:n>7?9:11;let h=line(KT,GR,g)+line(KT,INK,.7)+line(tr,INK,n>12?3.4:4.4);if(on&&k<n){const p=KT[k][0];h+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="${RED}"/>`}return h}
+function kpad(){const j=K.pl[K.pi][1];if(vt())$('kvs').innerHTML=VT.map((t,i)=>`<svg data-b="${i}" class="${i===j?'on':''}" viewBox="0 0 109 109" aria-label="${i+1}升目">${kfig(t,i===j?K.tr:K.dn[i]||[],i===j)}</svg>`).join('');else $('kpad').innerHTML=kfig(KT,K.tr,true);$('kundo').disabled=!K.tr.length}
 $('kundo').onclick=()=>{K.tr.pop();kpad()};$('korder').onclick=()=>{const[q,j]=K.pl[K.pi],c=[...word(q)[1]][j];play($('kms'),ref(c),KW(c))};
-const adv=()=>{clearTimeout(timer);K.tr=[];K.pi++;prac()};$('kskip').onclick=adv;$('kgo').onclick=()=>{clearTimeout(timer);K.tr=[];retry()};
-function retry(){const l=K.ask0||K.q.map((_,i)=>i),bad=l.filter(i=>{const a=K.q[i].r,x=a[a.length-1];return!(x.ok&&x.ord)});if(!bad.length)return show('end');K.ask=bad;K.round++;K.q.forEach(q=>{while(q.r.length<K.round-1)q.r.push(q.r[q.r.length-1])});K.pos=0;K.boxes=[[]];K.b=0;show('ask')}
+const adv=()=>{clearTimeout(timer);if(K.dn)K.dn[K.pl[K.pi][1]]=K.tr;K.tr=[];K.pi++;prac()};$('kskip').onclick=adv;$('kgo').onclick=()=>{clearTimeout(timer);K.tr=[];retry()};
+function retry(){const l=K.ask0||K.q.map((_,i)=>i),bad=l.filter(i=>{const a=K.q[i].r,x=a[a.length-1];return!(x.ok&&x.ord)});if(!bad.length)return show('end');K.ask=bad;K.round++;K.q.forEach(q=>{while(q.r.length<K.round-1)q.r.push(q.r[q.r.length-1])});K.pos=0;K.boxes=blank();K.b=0;show('ask')}
 const fin=q=>q.r[q.r.length-1];
 function end(){const f=K.q.filter(q=>q.r[0].ok&&q.r[0].ord).length,z=K.q.filter(q=>!(fin(q).ok&&fin(q).ord)).length;
   $('eh').textContent=!z?(f===5?'5問とも、1回で書けました':'5問とも書けるようになりました'):`あと${z}問です`;const m=r=>r.ok?(r.ord?'○':'○（順×）'):'×';
@@ -3963,17 +3996,19 @@ function score(){const P=store.players;
   $('s3').innerHTML=ls.filter(l=>Object.keys(me().kan[l].miss).length).map(l=>`<p style="margin:0"><b>${LV[l][0]} まだ間違いのある言葉</b></p><div class="wd">${Object.keys(me().kan[l].miss).map(w=>`<span>${w}</span>`).join('')}</div>`).join('')}
 
 /* 書く枠（漢字用） */
-function writer(id,w,done){const el=$(id);let a=null,p=[],pen=false,lv;const at=e=>{const b=el.getBoundingClientRect(),c=v=>Math.max(0,Math.min(109,v*109));return[c((e.clientX-b.left)/b.width),c((e.clientY-b.top)/b.height)]};
-  el.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pen=true;else if(pen&&e.pointerType==='touch')return;if(a!==null||e.button||lock)return;e.preventDefault();a=e.pointerId;p=[at(e)];lv=document.createElementNS(NS,'path');lv.setAttribute('stroke',INK);lv.setAttribute('stroke-width',w());el.append(lv);try{el.setPointerCapture(a)}catch(_){}});
-  el.addEventListener('pointermove',e=>{if(e.pointerId!==a)return;const v=e.getCoalescedEvents?.()||[];for(const q of v.length?v:[e]){const z=at(q);if(hyp(z,p[p.length-1])>.3)p.push(z)}lv.setAttribute('d',P(p))});
-  el.addEventListener('pointercancel',e=>{if(e.pointerId===a){a=null;lv.remove()}});
-  el.addEventListener('pointerup',e=>{if(e.pointerId!==a)return;a=null;lv.remove();if(len(p)>=2)done(p)})}
-writer('apad',()=>4.5,p=>{const b=K.boxes[K.b];b.push(p);const w=[...word(K.ask[K.pos])[1]],c=w[K.b];
-  if(c&&b.length===tpl(c).length&&judgeChar(c,b).ok){if(K.b<w.length-1){if(K.b===K.boxes.length-1)K.boxes.push([]);K.b++;K.note=`${K.b}文字目は正解です。${K.b+1}文字目をどうぞ。`}else K.note='書けたら「答える」を押します。'}
-  tiles()});
-writer('kpad',()=>KT.length>12?3.4:4.4,p=>{const k=K.tr.length;if(k>=KT.length)return;const t=KT[k],u=resample(p),z=u[N-1];
+function writer(id,w,done,pick){const box=$(id);let el=box,a=null,p=[],pen=false,lv;const at=e=>{const b=el.getBoundingClientRect(),c=v=>Math.max(0,Math.min(109,v*109));return[c((e.clientX-b.left)/b.width),c((e.clientY-b.top)/b.height)]};
+  box.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pen=true;else if(pen&&e.pointerType==='touch')return;if(a!==null||e.button||lock)return;if(pick){const t=e.target.closest('svg[data-b]');if(!t||!pick(+t.dataset.b))return;el=t;const c=box.parentElement;c.scrollTo({top:c.scrollTop,behavior:'instant'})}e.preventDefault();a=e.pointerId;p=[at(e)];lv=document.createElementNS(NS,'path');lv.setAttribute('stroke',INK);lv.setAttribute('stroke-width',w());el.append(lv);try{el.setPointerCapture(a)}catch(_){}});
+  box.addEventListener('pointermove',e=>{if(e.pointerId!==a)return;const v=e.getCoalescedEvents?.()||[];for(const q of v.length?v:[e]){const z=at(q);if(hyp(z,p[p.length-1])>.3)p.push(z)}lv.setAttribute('d',P(p))});
+  box.addEventListener('pointercancel',e=>{if(e.pointerId===a){a=null;lv.remove()}});
+  box.addEventListener('pointerup',e=>{if(e.pointerId!==a)return;a=null;lv.remove();if(len(p)>=2)done(p)})}
+const wrote=p=>{let mv=0;const b=K.boxes[K.b];b.push(p);const w=[...word(K.ask[K.pos])[1]],c=w[K.b];
+  if(c&&b.length===tpl(c).length&&judgeChar(c,b).ok){if(K.b<w.length-1){if(K.b===K.boxes.length-1)K.boxes.push([]);K.b++;K.note=`${K.b}文字目は正解です。${K.b+1}文字目をどうぞ。`;mv=1}else K.note='書けたら「答える」を押します。'}
+  tiles();if(mv&&vt())roll('vcol','vs',K.b)};
+writer('apad',()=>4.5,wrote);writer('vs',()=>4.5,wrote,b=>{if(b!==K.b){K.b=b;$('vs').querySelectorAll('svg').forEach((x,i)=>x.classList.toggle('on',i===b))}return true});
+const traced=p=>{const k=K.tr.length;if(k>=KT.length)return;const t=KT[k],u=resample(p),z=u[N-1];
   if(mean(t,align(t,u))>9||hyp(u[0],t[0])>20||hyp(z,t[N-1])>20||len(t)>12&&hyp(u[0],t[0])>hyp(u[0],t[N-1])&&hyp(z,t[N-1])>hyp(z,t[0])){$('km').textContent=`${k+1}画目が線から外れたか、向きが逆です。赤い点から、線の終わりまでなぞってください。`;return}
-  K.tr.push(p);kpad();if(K.tr.length===KT.length)timer=setTimeout(adv,550)});
+  K.tr.push(p);kpad();if(K.tr.length===KT.length)timer=setTimeout(adv,550)};
+const kwid=()=>KT.length>12?3.4:4.4;writer('kpad',kwid,traced);writer('kvs',kwid,traced,b=>b===K.pl[K.pi][1]);
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S,cur:lock?[]:S.cur},ch:store.ch,mode:store.mode,word:store.word,K,view}));
 const boot=d=>{if(d?.S&&DATA[d.ch]){S=d.S;store.ch=d.ch;store.mode=d.mode||'char';if(words.includes(d.word))store.word=d.word;if(S.v==='trace'&&S.rep>=5)S.v='write2'}K=d?.K||null;const v=d?(d.view||'hira'):'home';show(!K&&['ask','judge','prac','end'].includes(v)?'home':v)};
